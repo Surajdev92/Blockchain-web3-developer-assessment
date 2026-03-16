@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { WalletSection } from './components/WalletSection';
 import { ContractSection } from './components/ContractSection';
 import { ChainSection } from './components/ChainSection';
@@ -7,6 +7,10 @@ import { api } from './api/client';
 export default function App() {
   const [health, setHealth] = useState<string | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
+  const [walletRefreshTrigger, setWalletRefreshTrigger] = useState(0);
+  const onTransactionSuccess = useCallback(() => {
+    setWalletRefreshTrigger((t) => t + 1);
+  }, []);
 
   const checkHealth = async () => {
     setHealthError(null);
@@ -29,8 +33,8 @@ export default function App() {
         {health != null && <div className="result">{health}</div>}
         {healthError != null && <div className="error">{healthError}</div>}
       </section>
-      <WalletSection />
-      <ContractSection />
+      <WalletSection refreshTrigger={walletRefreshTrigger} />
+      <ContractSection onTransactionSuccess={onTransactionSuccess} />
       <ChainSection />
     </div>
   );

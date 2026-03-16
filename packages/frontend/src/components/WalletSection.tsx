@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { api } from '../api/client';
 
-export function WalletSection() {
+export function WalletSection({ refreshTrigger = 0 }: { refreshTrigger?: number }) {
   const [address, setAddress] = useState('0xabc');
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +29,11 @@ export function WalletSection() {
       setLoading(false);
     }
   };
+
+  // Refetch wallet when a deposit/withdraw completes in Contract section
+  useEffect(() => {
+    if (refreshTrigger > 0) fetchWallet();
+  }, [refreshTrigger]);
 
   return (
     <section>
