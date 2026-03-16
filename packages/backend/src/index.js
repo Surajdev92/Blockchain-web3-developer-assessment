@@ -20,8 +20,9 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'blockchain-api' });
 });
 
-// TODO: Candidate - add global error handler middleware that returns { error: message } and status 500
-// app.use((err, req, res, next) => { ... });
+app.use((err, req, res, next) => {
+  res.status(500).json({ error: err.message || 'Internal server error' });
+});
 
 function startServer(port) {
   const server = app.listen(port, () => {

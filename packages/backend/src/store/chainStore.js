@@ -25,12 +25,19 @@ function setContract(address, data) {
   return state.contractStorage.get(address.toLowerCase());
 }
 
-// Seed initial data
+// Seed initial data (multiple blocks so "latest N" returns the last N, not the first N)
 function seed() {
   setWallet('0xabc', { balance: 1000n, nonce: 0 });
   setWallet('0xdef', { balance: 500n, nonce: 0 });
   setContract('0xcontract1', { balance: 0n, owner: '0xabc', name: 'TokenVault' });
-  state.blocks.push({ number: 1, hash: '0xblock1', timestamp: Date.now() });
+  const now = Date.now();
+  for (let i = 1; i <= 10; i++) {
+    state.blocks.push({
+      number: i,
+      hash: `0xblock${i}`,
+      timestamp: now - (10 - i) * 60_000 // older blocks further in the past
+    });
+  }
 }
 
 seed();

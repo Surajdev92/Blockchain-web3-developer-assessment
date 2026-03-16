@@ -15,10 +15,9 @@ router.get('/:address', (req, res) => {
   if (!wallet) {
     return res.status(404).json({ error: 'Wallet not found' });
   }
-  // TODO: Candidate - return balance as string (BigInt is not JSON-serializable)
   res.json({
     address: address.toLowerCase(),
-    balance: wallet.balance,
+    balance: typeof wallet.balance === 'bigint' ? wallet.balance.toString() : String(wallet.balance),
     nonce: wallet.nonce
   });
 });

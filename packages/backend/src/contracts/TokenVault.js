@@ -24,7 +24,11 @@ function deposit(contractAddress, fromAddress, amount) {
 function withdraw(contractAddress, toAddress, amount, callerAddress) {
   const contract = getContract(contractAddress);
   if (!contract) return { success: false, error: 'Contract not found' };
-  // TODO: Candidate - add check: only contract.owner may call withdraw
+  const owner = (contract.owner || '').toLowerCase();
+  const caller = (callerAddress || '').toLowerCase();
+  if (owner && caller !== owner) {
+    return { success: false, error: 'Only the contract owner can withdraw' };
+  }
   const amountBigInt = BigInt(amount);
   if (contract.balance < amountBigInt) return { success: false, error: 'Insufficient contract balance' };
 
@@ -40,8 +44,8 @@ function withdraw(contractAddress, toAddress, amount, callerAddress) {
 function balanceOf(contractAddress) {
   const contract = getContract(contractAddress);
   if (!contract) return { success: false, error: 'Contract not found' };
-  // FIX: Candidate - return balance as string for JSON compatibility
-  return { success: true, balance: contract.balance };
+  const balance = contract.balance;
+  return { success: true, balance: typeof balance === 'bigint' ? balance.toString() : String(balance) };
 }
 
 module.exports = {

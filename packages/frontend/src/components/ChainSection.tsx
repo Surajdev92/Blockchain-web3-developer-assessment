@@ -5,14 +5,13 @@ export function ChainSection() {
   const [blocks, setBlocks] = useState<Array<{ number: number; hash: string; timestamp: number }>>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  // BUG: Candidate - limit should be used when fetching (e.g. pass 5 to get last 5 blocks)
-  const limit = 5;
+  const limit = 5; // pass to API so backend returns latest N blocks (not first N)
 
   const fetchBlocks = async () => {
     setError(null);
     setLoading(true);
     try {
-      const data = await api.getBlocks();
+      const data = await api.getBlocks(limit);
       setBlocks(data.blocks);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to fetch blocks');

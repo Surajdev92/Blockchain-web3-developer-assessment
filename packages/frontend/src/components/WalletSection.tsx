@@ -13,8 +13,16 @@ export function WalletSection() {
     setLoading(true);
     try {
       const data = await api.getWallet(address);
-      // TODO: Candidate - handle balance which may come as number or string from API
-      setResult(`Balance: ${data.balance}, Nonce: ${data.nonce}`);
+      const raw = data.balance;
+      const balanceDisplay =
+        raw == null
+          ? '0'
+          : typeof raw === 'object'
+            ? typeof (raw as { toString?: () => string }).toString === 'function'
+              ? (raw as bigint).toString()
+              : '0'
+            : String(raw);
+      setResult(`Balance: ${balanceDisplay}, Nonce: ${data.nonce}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to fetch wallet');
     } finally {
